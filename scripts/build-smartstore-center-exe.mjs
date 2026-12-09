@@ -76,7 +76,7 @@ execFileSync(
 
 console.log('5/5 실행 파일을 검증합니다.');
 const version = execFileSync(exePath, ['--version'], { encoding: 'utf8', windowsHide: true }).trim();
-if (version !== 'SmartstoreCenterSetup 1.0.0') {
+if (version !== 'SmartstoreCenterSetup 1.0.1') {
   throw new Error(`실행 파일 자체 검사 실패: ${version || '출력 없음'}`);
 }
 const selfTest = execFileSync(exePath, ['--self-test'], { encoding: 'utf8', windowsHide: true }).trim();

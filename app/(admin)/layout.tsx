@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import "../globals.css";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Providers } from "../providers";

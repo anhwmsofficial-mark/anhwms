@@ -5,8 +5,9 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { readCommerceCredentials } from '../src/features/smartstore-detail/credentials';
 import { createNaverCommerceClient } from '../src/features/smartstore-detail/naver';
+import { consumeSecretInput } from '../src/features/smartstore-detail/secret-input';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const PORT = 8787;
 const APP_DIR = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'ANH_WMS');
 const CONFIG_PATH = path.join(APP_DIR, 'smartstore-center-standalone.json');
@@ -88,31 +89,19 @@ function promptSecret(label: string) {
     process.stdout.write(label);
     process.stdin.resume();
     process.stdin.setRawMode(true);
-    const onData = (chunk: Buffer) => {
-      for (const byte of chunk) {
-        if (byte === 3) {
-          cleanup();
-          reject(new Error('설치를 취소했습니다.'));
-          return;
-        }
-        if (byte === 13 || byte === 10) {
-          cleanup();
-          process.stdout.write('\r\n');
-          resolve(value);
-          return;
-        }
-        if (byte === 8 || byte === 127) {
-          if (value.length > 0) {
-            value = value.slice(0, -1);
-            process.stdout.write('\b \b');
-          }
-          continue;
-        }
-        const character = Buffer.from([byte]).toString('utf8');
-        if (character.trim()) {
-          value += character;
-          process.stdout.write('*');
-        }
+    const onData = (chunk: Buffer | string) => {
+      const result = consumeSecretInput(value, chunk);
+      value = result.value;
+      if (result.output) process.stdout.write(result.output);
+      if (result.cancelled) {
+        cleanup();
+        reject(new Error('설치를 취소했습니다.'));
+        return;
+      }
+      if (result.completed) {
+        cleanup();
+        process.stdout.write('\r\n');
+        resolve(value);
       }
     };
     const cleanup = () => {

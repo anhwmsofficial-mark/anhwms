@@ -21,6 +21,7 @@
 /build
 /.smartstore-center-build
 /release/*.exe
+/release/*.zip
 
 # misc
 .DS_Store
